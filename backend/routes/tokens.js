@@ -15,7 +15,12 @@ const tokenRateLimiter = createRateLimiter({
 	message: "Too many login attempts. Please try again in 1 minute.",
 	skipSuccessfulRequests: true,
 	keyGenerator: (req, clientIp) => {
-		const identity = typeof req.body?.identity === "string" ? req.body.identity.trim().toLowerCase() : "";
+		let identity = typeof req.body?.identity === "string" ? req.body.identity.trim().toLowerCase() : "";
+		// Treat equivalent AD login spellings as one per-account budget.
+		if (req.body?.provider === "ldap") {
+			identity = identity.split("\\").pop().split("@")[0];
+			return `${clientIp}|ldap|${identity}`;
+		}
 		return `${clientIp}|${identity}`;
 	},
 });

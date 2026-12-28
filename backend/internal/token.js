@@ -5,6 +5,7 @@ import authModel from "../models/auth.js";
 import TokenModel from "../models/token.js";
 import userModel from "../models/user.js";
 import twoFactor from "./2fa.js";
+import { assertLDAPSession, authenticateLDAP, isLDAPUser, remainingLDAPSeconds } from "./ldap.js";
 
 const ERROR_MESSAGE_INVALID_AUTH = "Invalid email or password";
 const ERROR_MESSAGE_INVALID_AUTH_I18N = "error.invalid-auth";
@@ -27,29 +28,40 @@ export default {
 		data.scope = data.scope || "user";
 		data.expiry = data.expiry || "1d";
 
-		const user = await userModel
-			.query()
-			.where("email", data.identity.toLowerCase().trim())
-			.andWhere("is_deleted", 0)
-			.andWhere("is_disabled", 0)
-			.first();
+		let user;
+		let ldapSession;
+		if (data.provider === "ldap") {
+			const result = await authenticateLDAP(data.identity, data.secret);
+			user = result.user;
+			ldapSession = result.session;
+			data.scope = "user";
+			data.expiry = remainingLDAPSeconds(ldapSession);
+		} else {
+			user = await userModel
+				.query()
+				.where("email", data.identity.toLowerCase().trim())
+				.andWhere("is_deleted", 0)
+				.andWhere("is_disabled", 0)
+				.first();
 
-		// An unknown, disabled or passwordless account goes through the same queries and the same password check
-		// as a real one, and fails with the same error: answering any sooner or any differently would tell anyone
-		// trying addresses which ones have an account. There is no user 0, so its lookup finds nothing. An empty
-		// secret, which creating a user through the API can store, is no hash: bcrypt would reject it at once.
-		const auth = await authModel
-			.query()
-			.where("user_id", "=", user?.id ?? 0)
-			.where("type", "=", "password")
-			.first();
+			// An unknown, disabled or passwordless account goes through the same queries and the same password check
+			// as a real one, and fails with the same error: answering any sooner or any differently would tell anyone
+			// trying addresses which ones have an account. There is no user 0, so its lookup finds nothing. An empty
+			// secret, which creating a user through the API can store, is no hash: bcrypt would reject it at once.
+			const auth = await authModel
+				.query()
+				.where("user_id", "=", user?.id ?? 0)
+				.where("type", "=", "password")
+				.first();
 
-		const valid = auth?.secret
-			? await auth.verifyPassword(data.secret)
-			: await authModel.verifyDummyPassword(data.secret);
-		if (!user || !valid) {
-			throw new errs.AuthError(ERROR_MESSAGE_INVALID_AUTH, ERROR_MESSAGE_INVALID_AUTH_I18N);
+			const valid = auth?.secret
+				? await auth.verifyPassword(data.secret)
+				: await authModel.verifyDummyPassword(data.secret);
+			if (!user || !valid || (await isLDAPUser(user.id))) {
+				throw new errs.AuthError(ERROR_MESSAGE_INVALID_AUTH, ERROR_MESSAGE_INVALID_AUTH_I18N);
+			}
 		}
+		const attrs = ldapSession ? { id: user.id, ldap_session: ldapSession } : { id: user.id };
 
 		if (data.scope !== "user" && _.indexOf(user.roles, data.scope) === -1) {
 			// The scope requested doesn't exist as a role against the user,
@@ -63,9 +75,7 @@ export default {
 			// Return challenge token instead of full token
 			const challengeToken = await Token.create({
 				iss: issuer || "api",
-				attrs: {
-					id: user.id,
-				},
+				attrs,
 				scope: ["2fa-challenge"],
 				expiresIn: "5m",
 			});
@@ -77,16 +87,14 @@ export default {
 		}
 
 		// Create a moment of the expiry expression
-		const expiry = parseDatePeriod(data.expiry);
+		const expiry = ldapSession ? new Date(ldapSession.until * 1000) : parseDatePeriod(data.expiry);
 		if (expiry === null) {
 			throw new errs.AuthError(`Invalid expiry time: ${data.expiry}`);
 		}
 
 		const signed = await Token.create({
 			iss: issuer || "api",
-			attrs: {
-				id: user.id,
-			},
+			attrs,
 			scope: [data.scope],
 			expiresIn: data.expiry,
 		});
@@ -111,6 +119,17 @@ export default {
 		thisData.expiry = thisData.expiry || "1d";
 
 		if (access?.token.getUserId(0)) {
+			const attrs = access.token.get("attrs");
+			if (attrs.ldap_session) {
+				await assertLDAPSession(attrs.id, attrs.ldap_session);
+				const signed = await Token.create({
+					iss: "api",
+					scope: ["user"],
+					attrs,
+					expiresIn: remainingLDAPSeconds(attrs.ldap_session),
+				});
+				return { token: signed.token, expires: new Date(attrs.ldap_session.until * 1000).toISOString() };
+			}
 			// Create a moment of the expiry expression
 			const expiry = parseDatePeriod(thisData.expiry);
 			if (expiry === null) {
@@ -155,7 +174,7 @@ export default {
 	 */
 	verify2FA: async (challengeToken, code, expiry) => {
 		const Token = TokenModel();
-		const tokenExpiry = expiry || "1d";
+		let tokenExpiry = expiry || "1d";
 
 		// Verify challenge token
 		let tokenData;
@@ -175,6 +194,14 @@ export default {
 			throw new errs.AuthError("Invalid challenge token");
 		}
 
+		const ldapSession = tokenData.attrs.ldap_session;
+		await assertLDAPSession(userId, ldapSession);
+		if (ldapSession) {
+			const active = await userModel.query().findById(userId);
+			if (!active || active.is_deleted || active.is_disabled) throw new errs.AuthError("Invalid challenge token");
+			tokenExpiry = remainingLDAPSeconds(ldapSession);
+		}
+
 		// Verify 2FA code
 		const valid = await twoFactor.verifyForLogin(userId, code);
 		if (!valid) {
@@ -182,16 +209,14 @@ export default {
 		}
 
 		// Create full token
-		const expiryDate = parseDatePeriod(tokenExpiry);
+		const expiryDate = ldapSession ? new Date(ldapSession.until * 1000) : parseDatePeriod(tokenExpiry);
 		if (expiryDate === null) {
 			throw new errs.AuthError(`Invalid expiry time: ${tokenExpiry}`);
 		}
 
 		const signed = await Token.create({
 			iss: "api",
-			attrs: {
-				id: userId,
-			},
+			attrs: ldapSession ? { id: userId, ldap_session: ldapSession } : { id: userId },
 			scope: ["user"],
 			expiresIn: tokenExpiry,
 		});
@@ -207,6 +232,7 @@ export default {
 	 * @returns {Promise}
 	 */
 	getTokenFromUser: async (user) => {
+		if (await isLDAPUser(user.id)) throw new errs.PermissionError("LDAP accounts require directory authentication");
 		const expire = "1d";
 		const Token = TokenModel();
 		const expiry = parseDatePeriod(expire);

@@ -467,6 +467,60 @@
 	"http-only": {
 		"defaultMessage": "Somente HTTP"
 	},
+	"ldap.base-dn": {
+		"defaultMessage": "DN base de pesquisa de usuários"
+	},
+	"ldap.ca-pem": {
+		"defaultMessage": "Certificado da CA confiável do diretório (opcional, PEM)"
+	},
+	"ldap.description": {
+		"defaultMessage": "Permita que membros de um grupo do Active Directory entrem como administradores do Nginx Proxy Manager. As contas locais continuam disponíveis."
+	},
+	"ldap.domain": {
+		"defaultMessage": "Domínio DNS do AD"
+	},
+	"ldap.enabled": {
+		"defaultMessage": "Habilitar login pelo Active Directory"
+	},
+	"ldap.group-dn": {
+		"defaultMessage": "DN do grupo de administradores obrigatório"
+	},
+	"ldap.local-login": {
+		"defaultMessage": "Conta local"
+	},
+	"ldap.login-method": {
+		"defaultMessage": "Método de login"
+	},
+	"ldap.netbios": {
+		"defaultMessage": "Domínio NetBIOS (opcional)"
+	},
+	"ldap.saved": {
+		"defaultMessage": "Configurações de LDAP salvas."
+	},
+	"ldap.test": {
+		"defaultMessage": "Testar conexão"
+	},
+	"ldap.test-note": {
+		"defaultMessage": "Insira uma conta de domínio que pertença ao grupo exigido. Este teste verifica as configurações sem salvá-las nem criar um usuário."
+	},
+	"ldap.test-success": {
+		"defaultMessage": "Conexão, credenciais e associação ao grupo verificadas."
+	},
+	"ldap.test-title": {
+		"defaultMessage": "Testar conexão e associação ao grupo"
+	},
+	"ldap.title": {
+		"defaultMessage": "LDAP / Active Directory"
+	},
+	"ldap.tls-note": {
+		"defaultMessage": "Há suporte para LDAPS e LDAP com StartTLS obrigatório. O certificado do servidor é sempre verificado; sem uma CA personalizada, é usado o repositório de confiança do sistema."
+	},
+	"ldap.url": {
+		"defaultMessage": "URL do servidor LDAP"
+	},
+	"ldap.username": {
+		"defaultMessage": "Nome de usuário do domínio"
+	},
 	"lets-encrypt": {
 		"defaultMessage": "Let's Encrypt"
 	},

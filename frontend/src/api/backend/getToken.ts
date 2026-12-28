@@ -7,10 +7,10 @@ export function isTwoFactorChallenge(response: LoginResponse): response is TwoFa
 	return "requires2fa" in response && response.requires2fa === true;
 }
 
-export async function getToken(identity: string, secret: string): Promise<LoginResponse> {
+export async function getToken(identity: string, secret: string, provider: "local" | "ldap" = "local"): Promise<LoginResponse> {
 	return await api.post({
 		url: "/tokens",
-		data: { identity, secret },
+		data: provider === "ldap" ? { identity, secret, provider } : { identity, secret },
 	});
 }
 

@@ -449,6 +449,60 @@
 	"http-only": {
 		"defaultMessage": "Только HTTP"
 	},
+	"ldap.base-dn": {
+		"defaultMessage": "Базовый DN поиска пользователей"
+	},
+	"ldap.ca-pem": {
+		"defaultMessage": "Доверенный сертификат CA каталога (необязательно, PEM)"
+	},
+	"ldap.description": {
+		"defaultMessage": "Разрешить членам группы Active Directory входить как администраторы Nginx Proxy Manager. Локальные учётные записи остаются доступными."
+	},
+	"ldap.domain": {
+		"defaultMessage": "DNS-домен AD"
+	},
+	"ldap.enabled": {
+		"defaultMessage": "Включить вход через Active Directory"
+	},
+	"ldap.group-dn": {
+		"defaultMessage": "DN группы администраторов"
+	},
+	"ldap.local-login": {
+		"defaultMessage": "Локальная учётная запись"
+	},
+	"ldap.login-method": {
+		"defaultMessage": "Способ входа"
+	},
+	"ldap.netbios": {
+		"defaultMessage": "Домен NetBIOS (необязательно)"
+	},
+	"ldap.saved": {
+		"defaultMessage": "Настройки LDAP сохранены."
+	},
+	"ldap.test": {
+		"defaultMessage": "Проверить подключение"
+	},
+	"ldap.test-note": {
+		"defaultMessage": "Введите доменную учётную запись из указанной группы. Проверка не сохраняет настройки и не создаёт пользователя."
+	},
+	"ldap.test-success": {
+		"defaultMessage": "Подключение, пароль и членство в группе подтверждены."
+	},
+	"ldap.test-title": {
+		"defaultMessage": "Проверка подключения и членства в группе"
+	},
+	"ldap.title": {
+		"defaultMessage": "LDAP / Active Directory"
+	},
+	"ldap.tls-note": {
+		"defaultMessage": "Поддерживаются LDAPS и LDAP с обязательным StartTLS. Сертификат сервера всегда проверяется; без собственного CA используется системное хранилище доверия."
+	},
+	"ldap.url": {
+		"defaultMessage": "URL LDAP-сервера"
+	},
+	"ldap.username": {
+		"defaultMessage": "Доменный логин"
+	},
 	"lets-encrypt": {
 		"defaultMessage": "Let's Encrypt"
 	},

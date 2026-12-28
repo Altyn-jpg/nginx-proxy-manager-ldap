@@ -467,6 +467,60 @@
 	"http-only": {
 		"defaultMessage": "HTTP Only"
 	},
+	"ldap.base-dn": {
+		"defaultMessage": "User search base DN"
+	},
+	"ldap.ca-pem": {
+		"defaultMessage": "Trusted directory CA certificate (optional, PEM)"
+	},
+	"ldap.description": {
+		"defaultMessage": "Allow members of an Active Directory group to sign in as Nginx Proxy Manager administrators. Local accounts remain available."
+	},
+	"ldap.domain": {
+		"defaultMessage": "AD DNS domain"
+	},
+	"ldap.enabled": {
+		"defaultMessage": "Enable Active Directory sign-in"
+	},
+	"ldap.group-dn": {
+		"defaultMessage": "Required administrator group DN"
+	},
+	"ldap.local-login": {
+		"defaultMessage": "Local account"
+	},
+	"ldap.login-method": {
+		"defaultMessage": "Sign-in method"
+	},
+	"ldap.netbios": {
+		"defaultMessage": "NetBIOS domain (optional)"
+	},
+	"ldap.saved": {
+		"defaultMessage": "LDAP settings saved."
+	},
+	"ldap.test": {
+		"defaultMessage": "Test connection"
+	},
+	"ldap.test-note": {
+		"defaultMessage": "Enter a domain account that belongs to the required group. This tests the settings without saving them or creating a user."
+	},
+	"ldap.test-success": {
+		"defaultMessage": "Connection, credentials and group membership verified."
+	},
+	"ldap.test-title": {
+		"defaultMessage": "Test connection and group membership"
+	},
+	"ldap.title": {
+		"defaultMessage": "LDAP / Active Directory"
+	},
+	"ldap.tls-note": {
+		"defaultMessage": "LDAPS and LDAP with mandatory StartTLS are supported. The server certificate is always verified; without a custom CA the system trust store is used."
+	},
+	"ldap.url": {
+		"defaultMessage": "LDAP server URL"
+	},
+	"ldap.username": {
+		"defaultMessage": "Domain username"
+	},
 	"lets-encrypt": {
 		"defaultMessage": "Let's Encrypt"
 	},

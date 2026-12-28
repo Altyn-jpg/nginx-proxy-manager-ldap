@@ -27,7 +27,7 @@ ENV SUPPRESS_NO_CONFIG_WARNING=1 \
 
 RUN echo "fs.file-max = 65535" > /etc/sysctl.conf \
 	&& apt-get update \
-	&& apt-get install -y --no-install-recommends jq logrotate \
+	&& apt-get install -y --no-install-recommends jq logrotate ldap-utils \
 	&& apt-get clean \
 	&& rm -rf /var/lib/apt/lists/*
 
@@ -47,7 +47,15 @@ WORKDIR /etc/ssl/certs
 RUN ln -s NginxProxyManager.crt 1d0e3f10.0 && update-ca-certificates
 
 WORKDIR /app
-RUN yarn install \
+# The upstream source package has a placeholder version (2.0.0).
+# Stamp the actual base release from .version, including the fork suffix.
+COPY .version /tmp/npm-source-version
+RUN base_version="$(tr -d '\r\n' < /tmp/npm-source-version)" \
+	&& printf '%s\n' "$base_version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
+	&& jq --arg version "${base_version}-ldap" '.version = $version' package.json > /tmp/npm-package.json \
+	&& mv /tmp/npm-package.json package.json \
+	&& rm /tmp/npm-source-version \
+	&& yarn install \
 	&& yarn cache clean
 
 # Remove frontend service not required for prod, dev nginx config as well

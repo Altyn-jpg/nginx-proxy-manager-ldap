@@ -1,6 +1,7 @@
 import { Field, Form, Formik } from "formik";
 import { useEffect, useRef, useState } from "react";
 import Alert from "react-bootstrap/Alert";
+import { getLDAPStatus } from "src/api/backend/ldap";
 import { Button, LocalePicker, Page, ThemeSwitcher } from "src/components";
 import { useAuthState } from "src/context";
 import { useHealth } from "src/hooks";
@@ -81,11 +82,21 @@ function LoginForm() {
 	const emailRef = useRef<HTMLInputElement>(null);
 	const [formErr, setFormErr] = useState("");
 	const { login } = useAuthState();
+	const [ldapEnabled, setLdapEnabled] = useState(false);
+	const [provider, setProvider] = useState<"local" | "ldap">("local");
+
+	useEffect(() => {
+		let live = true;
+		getLDAPStatus().then((status) => {
+			if (live) setLdapEnabled(status.enabled);
+		}).catch(() => { /* Keep local sign-in available. */ });
+		return () => { live = false; };
+	}, []);
 
 	const onSubmit = async (values: any, { setSubmitting }: any) => {
 		setFormErr("");
 		try {
-			await login(values.email, values.password);
+			await login(values.email, values.password, provider);
 		} catch (err) {
 			if (err instanceof Error) {
 				setFormErr(err.message);
@@ -104,7 +115,20 @@ function LoginForm() {
 				<T id="login.title" />
 			</h2>
 			{formErr !== "" && <Alert variant="danger">{formErr}</Alert>}
+			{ldapEnabled && (
+				<label className="form-label mb-3">
+					<T id="ldap.login-method" />
+					<select className="form-select" value={provider} onChange={(event) => {
+						setProvider(event.target.value === "ldap" ? "ldap" : "local");
+						setFormErr("");
+					}}>
+						<option value="local">{intl.formatMessage({ id: "ldap.local-login" })}</option>
+						<option value="ldap">Active Directory (LDAP)</option>
+					</select>
+				</label>
+			)}
 			<Formik
+				key={provider}
 				initialValues={
 					{
 						email: "",
@@ -116,17 +140,18 @@ function LoginForm() {
 				{({ isSubmitting }) => (
 					<Form>
 						<div className="mb-3">
-							<Field name="email" validate={validateEmail()}>
+							<Field name="email" validate={provider === "ldap" ? validateString(1, 255) : validateEmail()}>
 								{({ field, form }: any) => (
 									<label className="form-label">
-										<T id="email-address" />
+										<T id={provider === "ldap" ? "ldap.username" : "email-address"} />
 										<input
 											{...field}
 											ref={emailRef}
-											type="email"
+											type={provider === "ldap" ? "text" : "email"}
+											autoComplete="username"
 											required
 											className={`form-control ${form.errors.email && form.touched.email ? " is-invalid" : ""}`}
-											placeholder={intl.formatMessage({ id: "email-address" })}
+											placeholder={intl.formatMessage({ id: provider === "ldap" ? "ldap.username" : "email-address" })}
 										/>
 										<div className="invalid-feedback">{form.errors.email}</div>
 									</label>
@@ -134,7 +159,7 @@ function LoginForm() {
 							</Field>
 						</div>
 						<div className="mb-2">
-							<Field name="password" validate={validateString(8, 255)}>
+							<Field name="password" validate={validateString(provider === "ldap" ? 1 : 8, 255)}>
 								{({ field, form }: any) => (
 									<>
 										<label className="form-label">

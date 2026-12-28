@@ -467,6 +467,60 @@
 	"http-only": {
 		"defaultMessage": "Chỉ HTTP"
 	},
+	"ldap.base-dn": {
+		"defaultMessage": "DN cơ sở tìm kiếm người dùng"
+	},
+	"ldap.ca-pem": {
+		"defaultMessage": "Chứng chỉ CA đáng tin cậy của thư mục (không bắt buộc, PEM)"
+	},
+	"ldap.description": {
+		"defaultMessage": "Cho phép thành viên của nhóm Active Directory đăng nhập với quyền quản trị viên Nginx Proxy Manager. Các tài khoản cục bộ vẫn có thể sử dụng."
+	},
+	"ldap.domain": {
+		"defaultMessage": "Miền DNS của AD"
+	},
+	"ldap.enabled": {
+		"defaultMessage": "Bật đăng nhập bằng Active Directory"
+	},
+	"ldap.group-dn": {
+		"defaultMessage": "DN của nhóm quản trị viên bắt buộc"
+	},
+	"ldap.local-login": {
+		"defaultMessage": "Tài khoản cục bộ"
+	},
+	"ldap.login-method": {
+		"defaultMessage": "Phương thức đăng nhập"
+	},
+	"ldap.netbios": {
+		"defaultMessage": "Miền NetBIOS (không bắt buộc)"
+	},
+	"ldap.saved": {
+		"defaultMessage": "Đã lưu cài đặt LDAP."
+	},
+	"ldap.test": {
+		"defaultMessage": "Kiểm tra kết nối"
+	},
+	"ldap.test-note": {
+		"defaultMessage": "Nhập tài khoản miền thuộc nhóm bắt buộc. Thao tác này kiểm tra cài đặt mà không lưu hoặc tạo người dùng."
+	},
+	"ldap.test-success": {
+		"defaultMessage": "Đã xác minh kết nối, thông tin đăng nhập và tư cách thành viên nhóm."
+	},
+	"ldap.test-title": {
+		"defaultMessage": "Kiểm tra kết nối và tư cách thành viên nhóm"
+	},
+	"ldap.title": {
+		"defaultMessage": "Đăng nhập LDAP / Active Directory"
+	},
+	"ldap.tls-note": {
+		"defaultMessage": "Hỗ trợ LDAPS và LDAP với StartTLS bắt buộc. Chứng chỉ máy chủ luôn được xác minh; nếu không có CA tùy chỉnh, kho chứng chỉ tin cậy của hệ thống sẽ được sử dụng."
+	},
+	"ldap.url": {
+		"defaultMessage": "URL máy chủ LDAP"
+	},
+	"ldap.username": {
+		"defaultMessage": "Tên người dùng miền"
+	},
 	"lets-encrypt": {
 		"defaultMessage": "Let's Encrypt"
 	},

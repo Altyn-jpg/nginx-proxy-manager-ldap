@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import Ajv from "ajv/dist/2020.js";
 import _ from "lodash";
 import { access as logger } from "../logger.js";
+import { assertLDAPSession } from "../internal/ldap.js";
 import authModel from "../models/auth.js";
 import proxyHostModel, { scopeToOwnerOrAllowed } from "../models/proxy_host.js";
 import TokenModel from "../models/token.js";
@@ -67,6 +68,7 @@ export default function (tokenString) {
 				.first();
 
 			if (user) {
+				await assertLDAPSession(user.id, tokenData.attrs.ldap_session);
 				// make sure user has all scopes of the token
 				// The `user` role is not added against the user row, so we have to just add it here to get past this check.
 				user.roles.push("user");
