@@ -47,7 +47,31 @@ WORKDIR /etc/ssl/certs
 RUN ln -s NginxProxyManager.crt 1d0e3f10.0 && update-ca-certificates
 
 WORKDIR /app
-RUN yarn install \
+# The upstream source package has a placeholder version (2.0.0).
+# Stamp the actual base release from .version, including the fork suffix.
+COPY .version /tmp/npm-source-version
+RUN base_version="$(tr -d '\r\n' < /tmp/npm-source-version)" \
+	&& printf '%s\n' "$base_version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+
+
+# Remove frontend service not required for prod, dev nginx config as well
+RUN rm -rf /etc/s6-overlay/s6-rc.d/user/contents.d/frontend /etc/nginx/conf.d/dev.conf \
+	&& chmod 644 /etc/logrotate.d/nginx-proxy-manager
+
+VOLUME [ "/data" ]
+ENTRYPOINT [ "/init" ]
+
+LABEL org.label-schema.schema-version="1.0" \
+	org.label-schema.license="MIT" \
+	org.label-schema.name="nginx-proxy-manager" \
+	org.label-schema.description="Docker container for managing Nginx proxy hosts with a simple, powerful interface " \
+	org.label-schema.url="https://github.com/jc21/nginx-proxy-manager" \
+	org.label-schema.vcs-url="https://github.com/jc21/nginx-proxy-manager.git" \
+	org.label-schema.cmd="docker run --rm -ti jc21/nginx-proxy-manager:latest"
+ \
+	&& jq --arg version "${base_version}-ldap" '.version = $version' package.json > /tmp/npm-package.json \
+	&& mv /tmp/npm-package.json package.json \
+	&& rm /tmp/npm-source-version \
+	&& yarn install \
 	&& yarn cache clean
 
 # Remove frontend service not required for prod, dev nginx config as well

@@ -17,6 +17,10 @@ docker build --build-arg TARGETPLATFORM=linux/amd64 \
 
 Set your Compose service image to `nginx-proxy-manager:2.17.1-ldap`. Keep your existing volumes, database settings, ports and network. Do not use the unmodified upstream image for the LDAP feature. For ARM64 set TARGETPLATFORM accordingly. The Docker image has not yet been built against a live AD deployment.
 
+## Keeping the fork current
+
+The image stamps the upstream release number from `.version` with a `-ldap` suffix at build time without changing the source package version. NPM's upstream update check remains enabled. When a new upstream release is available, merge that release into the LDAP branch, resolve any conflicts, run the tests and rebuild the fork image. Do not replace the fork image with the upstream image or the LDAP login will be unavailable.
+
 ## Setup
 
 Sign in with an existing local administrator and open **Settings → LDAP / Active Directory**. Enter:
