@@ -15,6 +15,11 @@
 							"type": "string",
 							"example": "me@example.com"
 						},
+						"provider": {
+							"type": "string",
+							"enum": ["local", "ldap"],
+							"example": "ldap"
+						},
 						"scope": {
 							"minLength": 1,
 							"type": "string",

@@ -7,6 +7,7 @@ import proxyHostModel from "../models/proxy_host.js";
 import userModel from "../models/user.js";
 import userPermissionModel from "../models/user_permission.js";
 import internalAuditLog from "./audit-log.js";
+import { isLDAPUser } from "./ldap.js";
 import internalToken from "./token.js";
 
 const omissions = () => {
@@ -355,7 +356,10 @@ const internalUser = {
 			.then(() => {
 				return internalUser.get(access, { id: data.id });
 			})
-			.then((user) => {
+			.then(async (user) => {
+				if (await isLDAPUser(user.id)) {
+					throw new errs.ValidationError("Passwords for LDAP accounts are managed by Active Directory");
+				}
 				if (user.id !== data.id) {
 					// Sanity check that something crazy hasn't happened
 					throw new errs.InternalValidationError(

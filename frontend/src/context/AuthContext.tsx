@@ -20,7 +20,7 @@ export interface TwoFactorChallenge {
 export interface AuthContextType {
 	authenticated: boolean;
 	twoFactorChallenge: TwoFactorChallenge | null;
-	login: (username: string, password: string) => Promise<void>;
+	login: (username: string, password: string, provider?: "local" | "ldap") => Promise<void>;
 	verifyTwoFactor: (code: string) => Promise<void>;
 	cancelTwoFactor: () => void;
 	loginAs: (id: number) => Promise<void>;
@@ -47,8 +47,8 @@ function AuthProvider({ children, tokenRefreshInterval = 5 * 60 * 1000 }: Props)
 		setTwoFactorChallenge(null);
 	};
 
-	const login = async (identity: string, secret: string) => {
-		const response = await getToken(identity, secret);
+	const login = async (identity: string, secret: string, provider: "local" | "ldap" = "local") => {
+		const response = provider === "ldap" ? await getToken(identity, secret, provider) : await getToken(identity, secret);
 		if (isTwoFactorChallenge(response)) {
 			setTwoFactorChallenge({ challengeToken: response.challengeToken });
 			return;
