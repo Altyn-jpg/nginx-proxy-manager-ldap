@@ -467,6 +467,60 @@
 	"http-only": {
 		"defaultMessage": "Ainult HTTP"
 	},
+	"ldap.base-dn": {
+		"defaultMessage": "Kasutajate otsingu baas-DN"
+	},
+	"ldap.ca-pem": {
+		"defaultMessage": "Kataloogi usaldusväärse CA sertifikaat (valikuline, PEM)"
+	},
+	"ldap.description": {
+		"defaultMessage": "Luba Active Directory rühma liikmetel logida sisse Nginx Proxy Manageri administraatoritena. Kohalikud kontod jäävad kättesaadavaks."
+	},
+	"ldap.domain": {
+		"defaultMessage": "AD DNS-domeen"
+	},
+	"ldap.enabled": {
+		"defaultMessage": "Luba Active Directory kaudu sisselogimine"
+	},
+	"ldap.group-dn": {
+		"defaultMessage": "Nõutava administraatorite rühma DN"
+	},
+	"ldap.local-login": {
+		"defaultMessage": "Kohalik konto"
+	},
+	"ldap.login-method": {
+		"defaultMessage": "Sisselogimisviis"
+	},
+	"ldap.netbios": {
+		"defaultMessage": "NetBIOS-i domeen (valikuline)"
+	},
+	"ldap.saved": {
+		"defaultMessage": "LDAP-i seaded salvestatud."
+	},
+	"ldap.test": {
+		"defaultMessage": "Testi ühendust"
+	},
+	"ldap.test-note": {
+		"defaultMessage": "Sisesta nõutavasse rühma kuuluv domeenikonto. Test kontrollib seadeid neid salvestamata ja kasutajat loomata."
+	},
+	"ldap.test-success": {
+		"defaultMessage": "Ühendus, sisselogimisandmed ja rühma liikmesus on kontrollitud."
+	},
+	"ldap.test-title": {
+		"defaultMessage": "Ühenduse ja rühma liikmesuse test"
+	},
+	"ldap.title": {
+		"defaultMessage": "LDAP / Active Directory autentimine"
+	},
+	"ldap.tls-note": {
+		"defaultMessage": "Toetatud on LDAPS ja kohustusliku StartTLS-iga LDAP. Serveri sertifikaati kontrollitakse alati; kui kohandatud CA puudub, kasutatakse süsteemi usaldusväärsete sertifikaatide hoidlat."
+	},
+	"ldap.url": {
+		"defaultMessage": "LDAP-serveri URL"
+	},
+	"ldap.username": {
+		"defaultMessage": "Domeeni kasutajanimi"
+	},
 	"lets-encrypt": {
 		"defaultMessage": "Let's Encrypt"
 	},
