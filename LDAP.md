@@ -44,7 +44,7 @@ Get-ADGroup -Identity NPMAdmins | Select-Object Name, DistinguishedName
 
 Enter a test **group member** username and password and click **Test connection**. It verifies the credential, TLS, search and group membership without changing settings or provisioning users. This version binds as the logging-in user, so no permanent service-account password is required. The user must have read access to their own directory attributes and group membership (normally allowed in AD).
 
-Enable LDAP and save. On the login screen, select **Active Directory (LDAP)** and sign in using a sAMAccountName (`alice`), its domain-qualified form (`EXAMPLE\\alice`), or `alice@example.local` with the configured DNS suffix. Arbitrary alternate UPN suffixes and OpenLDAP schemas are not supported. Nested AD group membership is supported via LDAP_MATCHING_RULE_IN_CHAIN, except primary-group-only membership.
+Enable LDAP and save. On the login screen, **Active Directory (LDAP)** is selected by default when LDAP is enabled; **Local account** remains available in the sign-in method menu. If LDAP is disabled or its status cannot be loaded within five seconds, the page defaults to local sign-in. Sign in with Active Directory using a sAMAccountName (`alice`), its domain-qualified form (`EXAMPLE\\alice`), or `alice@example.local` with the configured DNS suffix. Arbitrary alternate UPN suffixes and OpenLDAP schemas are not supported. Nested AD group membership is supported via LDAP_MATCHING_RULE_IN_CHAIN, except primary-group-only membership.
 
 ## Authorization and security
 

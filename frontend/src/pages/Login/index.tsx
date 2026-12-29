@@ -82,15 +82,28 @@ function LoginForm() {
 	const emailRef = useRef<HTMLInputElement>(null);
 	const [formErr, setFormErr] = useState("");
 	const { login } = useAuthState();
-	const [ldapEnabled, setLdapEnabled] = useState(false);
+	const [ldapEnabled, setLdapEnabled] = useState<boolean | null>(null);
 	const [provider, setProvider] = useState<"local" | "ldap">("local");
 
 	useEffect(() => {
 		let live = true;
-		getLDAPStatus().then((status) => {
-			if (live) setLdapEnabled(status.enabled);
-		}).catch(() => { /* Keep local sign-in available. */ });
-		return () => { live = false; };
+		const finish = (enabled: boolean) => {
+			if (live) {
+				live = false;
+				setLdapEnabled(enabled);
+				setProvider(enabled ? "ldap" : "local");
+			}
+		};
+		// A slow or unavailable status endpoint must not block emergency local sign-in.
+		const timeout = window.setTimeout(() => finish(false), 5000);
+		getLDAPStatus()
+			.then((status) => finish(status.enabled))
+			.catch(() => finish(false))
+			.finally(() => window.clearTimeout(timeout));
+		return () => {
+			live = false;
+			window.clearTimeout(timeout);
+		};
 	}, []);
 
 	const onSubmit = async (values: any, { setSubmitting }: any) => {
@@ -106,8 +119,18 @@ function LoginForm() {
 	};
 
 	useEffect(() => {
-		emailRef.current?.focus();
-	}, []);
+		if (ldapEnabled !== null) {
+			emailRef.current?.focus();
+		}
+	}, [ldapEnabled]);
+
+	if (ldapEnabled === null) {
+		return (
+			<div className="text-center text-secondary" role="status">
+				<T id="loading" />
+			</div>
+		);
+	}
 
 	return (
 		<>
@@ -122,8 +145,8 @@ function LoginForm() {
 						setProvider(event.target.value === "ldap" ? "ldap" : "local");
 						setFormErr("");
 					}}>
-						<option value="local">{intl.formatMessage({ id: "ldap.local-login" })}</option>
 						<option value="ldap">Active Directory (LDAP)</option>
+						<option value="local">{intl.formatMessage({ id: "ldap.local-login" })}</option>
 					</select>
 				</label>
 			)}
